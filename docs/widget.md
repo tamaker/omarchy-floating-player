@@ -9,9 +9,10 @@ Files: `manifest.json`, `Widget.qml` (the whole widget + menu), `Model.js`
   `entryPoints.barWidget = "Widget.qml"`, `defaultSection: "right"`. Passes
   `omarchy plugin validate .`.
 - `Widget.qml` extends `qs.Ui.Panel` (the base the built-in popup widgets such as
-  `omarchy.power` use) with `manageIpc: false` so it owns a single `IpcHandler`.
+  `omarchy.power` use) with `manageIpc: false` so it owns a single `ShellIpc` handler (`qs.Commons`): the
+  shell answers it over its own socket, and only one bar copy per target is live.
   - Bar icon: `BarIconButton` with the glyph U+F0502 (nf-md-television, `󰔂`).
-    Colour: `Color.accent` while the player is running and visible, `dimmed`
+    Colour: `Commons.Color.accent` while the player is running and visible, `dimmed`
     (45 % opacity) while running but hidden, the bar foreground otherwise.
   - Clicks: left = `floating-player toggle`, middle = `floating-player size cycle`,
     right = open/close the menu.
@@ -122,16 +123,22 @@ omarchy restart shell                               # after QML changes (hot rel
 
 The rescan is asynchronous: if `enable` says "not known", wait a second and retry.
 
-Logs: the running shell writes `$XDG_RUNTIME_DIR/quickshell/by-id/<instance>/log.log`
-(newest dir = current shell):
+Logs: read the running shell's log with `qs log` (the files under
+`$XDG_RUNTIME_DIR/quickshell/by-id/` include short-lived `omarchy agent look` shells,
+so "newest dir" isn't reliably the live one):
 
 ```bash
-L=$(ls -td "$XDG_RUNTIME_DIR"/quickshell/by-id/*/ | head -1)log.log
-grep -iE 'warn|error' "$L" | grep -v 'another handler is registered'
+qs log -p "${OMARCHY_PATH:-/usr/share/omarchy}/shell" | grep -iE 'warn|error' | grep -i floating-player
 ```
 
-("Handler was registered but will not be used" lines are normal: one widget copy
-per monitor, only one owns each IPC target.)
+The only expected line is quickshell's generic "Module path … is outside of the
+config folder", which every third-party plugin gets.
+
+Qt 6.12 note: Omarchy 4.5+ ships Qt 6.12, whose own `QtQuick.Color` shadows a bare
+`Color`. Reference the palette as `Commons.Color.*` (with `import qs.Commons as
+Commons`). The live shell happens to pin `import QtQuick` to 6.11, which hides the
+problem; `omarchy agent look plugin .` doesn't, and shows it as
+`Unable to assign [undefined] to QColor`.
 
 Screenshots (laptop, logical 1536×960): bar `grim -g "1300,0 236x30" bar.png`,
 menu `grim -g "1036,0 500x560" menu.png` after `omarchy-shell tamaker.floating-player menu`.

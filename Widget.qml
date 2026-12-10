@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -66,9 +67,12 @@ Panel {
   property bool refreshQueued: false
   readonly property string stateText: Model.stateText(status, cliMissing)
 
-  readonly property color fg: bar ? bar.barForeground : Color.foreground
-  readonly property color popupFg: bar ? bar.foreground : Color.foreground
+  readonly property color fg: bar ? bar.barForeground : Commons.Color.foreground
+  readonly property color popupFg: bar ? bar.foreground : Commons.Color.foreground
   readonly property string fontFamily: bar && bar.fontFamily ? bar.fontFamily : Style.font.family
+  // Left/right bars: BarIconButton sizes itself and KeyboardPanel places
+  // itself for a vertical bar, so nothing here changes layout.
+  readonly property bool vertical: bar ? bar.vertical : false
 
   // ---- actions ------------------------------------------------------------
   // Every command goes through `bash <cli> ...` as an argv vector (no shell
@@ -126,7 +130,9 @@ Panel {
 
   onOpenedChanged: if (opened) { refresh(); refreshSignin() }
 
-  IpcHandler {
+  // ShellIpc (qs.Commons): one live handler per target across bar copies,
+  // answered over the shell's own socket.
+  ShellIpc {
     target: "tamaker.floating-player"
     function toggle(): void { root.playerToggle() }
     function menu(): void { root.toggleMenu() }
@@ -215,7 +221,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.glyph
-    foreground: root.status.running && root.status.visible ? Color.accent : root.fg
+    foreground: root.status.running && root.status.visible ? Commons.Color.accent : root.fg
     dimmed: root.status.running && !root.status.visible
     tooltipText: "Floating Player: " + root.stateText
       + "\nClick show/hide · Middle size · Right menu"
@@ -274,7 +280,7 @@ Panel {
             id: heroIcon
             textFormat: Text.PlainText
             text: root.glyph
-            color: root.status.running && root.status.visible ? Color.accent : root.popupFg
+            color: root.status.running && root.status.visible ? Commons.Color.accent : root.popupFg
             opacity: root.status.running && !root.status.visible ? 0.55 : 1
             font.family: root.fontFamily
             font.pixelSize: Style.font.display
@@ -399,7 +405,7 @@ Panel {
               anchors.verticalCenter: parent.verticalCenter
               visible: signRow.signedIn !== null && signRow.signedIn !== undefined
               text: signRow.signedIn === true ? root.icons.check + " signed in" : "not signed in"
-              color: signRow.signedIn === true ? Color.accent : Qt.darker(root.popupFg, 1.4)
+              color: signRow.signedIn === true ? Commons.Color.accent : Qt.darker(root.popupFg, 1.4)
               font.family: root.fontFamily
               font.pixelSize: Style.font.caption
             }

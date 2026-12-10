@@ -1,6 +1,8 @@
 # Core CLI (`bin/floating-player`)
 
 Tested on Hyprland 0.56.2 (Lua config), Chromium 152, Omarchy, eDP-1 1920x1200 @1.25 (1536x960 logical, top bar reserves 26 px).
+Re-tested 2026-12-10 on Hyprland 0.57.2, Chromium 159, Omarchy 4.6.1: same results (the top bar now reserves 24 px;
+placement reads the reserved area live, so nothing depends on the number).
 
 ## Design
 
@@ -99,7 +101,7 @@ Tested on Hyprland 0.56.2 (Lua config), Chromium 152, Omarchy, eDP-1 1920x1200 @
   - Other YouTube URLs and non-YouTube URLs → the youtube profile, URL unchanged.
   - A URL without a scheme gets `https://`.
 
-## Dispatcher calls that work (Hyprland 0.56 Lua)
+## Dispatcher calls that work (Hyprland 0.56 / 0.57 Lua)
 
 ```lua
 hl.exec_cmd([==[uwsm-app -- chromium …]==], { float = true, pin = true, size = { 614, 345 },
@@ -128,8 +130,9 @@ They were taken from the usage strings in the binary
 - A Lua error prints `error: …` and exits with code 7.
 - A declined dispatcher prints `warning: …` (for example, pinning a fullscreen
   window). `hl_eval` treats warnings as non-fatal; set `FP_DEBUG=1` to see them.
-- `hyprctl eval` doesn't return the value of the Lua chunk. To introspect, write to
-  a file with `io.open`.
+- `hyprctl eval` doesn't return the value of the Lua chunk. Since Hyprland 0.57,
+  `hyprctl repl '<lua>'` does (`hyprctl repl 'return 1+1'` prints `2`); on 0.56,
+  write to a file with `io.open`.
 - Hyprland won't fullscreen a pinned window, and won't move a pinned window to
   another workspace. Unpin first in both cases.
 - A normal Chromium window (`--app=about:blank`) has a minimum width of 500 px.

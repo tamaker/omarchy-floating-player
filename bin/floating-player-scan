@@ -221,7 +221,10 @@ set_preview_rule() {
   hypr_available || return 1
   local lua
   lua="if $RULE_VAR then $RULE_VAR:set_enabled(false) end; $RULE_VAR = hl.window_rule({ match = { class = \"^$APP_ID\$\" }, float = true, pin = true, center = true, size = { \"(monitor_w*2/5)\", \"(monitor_w*9/40)\" }, keep_aspect_ratio = true, tag = \"-default-opacity\", opacity = \"1 1\" })"
-  if hyprctl eval "$lua" 2>&1 | grep -qiE '^error|error:'; then
+  local out
+  # hyprctl exits 7 on a Lua error; check that and the text (not a pipe, which
+  # pipefail would turn into success).
+  if ! out=$(hyprctl eval "$lua" 2>&1) || grep -qiE '^error|error:' <<<"$out"; then
     return 1
   fi
   RULE_SET=1

@@ -140,8 +140,8 @@ rm -rf ~/.local/share/floating-player   # optional: forget sign-ins and profiles
   channels play; content that demands hardware DRM may not.
 - The automatic key presses that bring up the sign-in QR depend on the TV apps'
   welcome screens; if they change, click "Sign in" yourself.
-- Tested on one laptop (single monitor, Omarchy 4.0, Chromium 152). Multi-monitor placement uses the
-  monitor the window is on.
+- Tested on one laptop (single monitor): first on Omarchy 4.0 with Chromium 152, again on Omarchy 4.6.1
+  (Hyprland 0.57.2, Qt 6.12) with Chromium 159. Multi-monitor placement uses the monitor the window is on.
 
 ## Screenshots
 

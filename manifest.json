@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "tamaker.floating-player",
   "name": "Floating Player",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "tamaker",
   "license": "MIT",
   "description": "A small, resizable, always-on-top YouTube / YouTube TV player, driven from a bar icon.",
